@@ -7,6 +7,7 @@ import (
 	"net/url"
 	"path"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -218,6 +219,13 @@ func (a *App) BeforeQuit() {
 	}
 }
 
+func platformTextKey(key string) string {
+	if runtime.GOOS == "darwin" {
+		return key + ".macos"
+	}
+	return key
+}
+
 func (a *App) t(key string, args ...any) string {
 	return a.lang.Tf(key, args...)
 }
@@ -377,7 +385,7 @@ func (a *App) CheckUpdates(manual bool) {
 	}()
 }
 
-// DownloadUpdate fetches and verifies the MSI for the pending release.
+// DownloadUpdate fetches and verifies the installer for the pending release.
 func (a *App) DownloadUpdate() {
 	var rel *update.Release
 	busy := false
@@ -405,7 +413,7 @@ func (a *App) DownloadUpdate() {
 		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
 		defer cancel()
 		var last time.Time
-		path, err := update.DownloadMSI(ctx, rel, updatesDir(), func(done, total int64) {
+		path, err := update.Download(ctx, rel, updatesDir(), func(done, total int64) {
 			if total <= 0 {
 				return
 			}
@@ -437,8 +445,7 @@ func (a *App) DownloadUpdate() {
 	}()
 }
 
-// InstallUpdate starts Windows Installer and quits so the MSI can replace
-// the running executable.
+// InstallUpdate opens the verified installer and quits when required.
 func (a *App) InstallUpdate() {
 	var path string
 	mygo.RunOnMain(func() {
@@ -459,7 +466,9 @@ func (a *App) InstallUpdate() {
 		})
 		return
 	}
-	a.Quit()
+	if update.ApplyRequiresQuit() {
+		a.Quit()
+	}
 }
 
 func (a *App) notifyUpdate(rel *update.Release) {
@@ -525,7 +534,7 @@ func (a *App) statusText() string {
 	case updateDownloading:
 		return a.t("settings.downloadingUpdate", int(a.updateProgress))
 	case updateReady:
-		return a.t("settings.updateReady")
+		return a.t(platformTextKey("settings.updateReady"))
 	case updateUptodate:
 		return a.t("settings.upToDate")
 	case updateError:

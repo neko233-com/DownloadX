@@ -1,7 +1,7 @@
-//go:build !windows
+//go:build !windows && !darwin
 
 package main
 
-import "os/exec"
+import "errors"
 
-func configureProcess(cmd *exec.Cmd) {}
+func launchPlatformGUI() error { return errors.New("GUI launch is unsupported on this platform") }

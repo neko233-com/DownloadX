@@ -4,7 +4,7 @@ Instructions for coding agents working on DownloadX.
 
 ## Project
 
-- Pure Go 1.27.3+. Windows 10/11 x64 is the only supported release platform.
+- Pure Go 1.27.3+. Supported release platforms are Windows 10/11 x64 and macOS arm64 (Apple Silicon).
 - `downloadx`: CLI (HTTP/FTP/HLS/DASH/BitTorrent, 16 connections by default).
 - `downloadx-gui`: native desktop app built with **MyGo** (`github.com/egoist/mygo`)
   and **Lobe MyGo** (`github.com/lobehub/lobe-mygo`). No webview, no HTML/CSS/JS
@@ -44,7 +44,7 @@ Instructions for coding agents working on DownloadX.
 
 1. **No GitHub Actions / CI/CD.** Do not create `.github/workflows`. Tags and
    releases are manual; see `RELEASE.md`.
-2. **Windows only for releases.** Do not add Linux/macOS release assets.
+2. **Release platforms:** Windows x64 and macOS arm64 only. Do not add Linux or macOS x86 release assets.
 3. **Keep the MSI asset name** `DownloadX-windows-amd64.msi`; the one-line
    installers download `releases/latest/download/DownloadX-windows-amd64.msi`.
 4. **Keep the install directory** `C:\Program Files\DownloadX`. The native

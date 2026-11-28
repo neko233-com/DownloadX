@@ -40,7 +40,7 @@ func (a *App) addDrawer(c *ui.Context, tk *theme.Tokens) {
 			ui.Column(c).Gap(6).Children(func() {
 				ui.Text(c, a.t("add.url")).FontSize(12).TextColor(tk.TextTertiary)
 				row := ui.Row(c).FillWidth().Children(func() {
-					f, input := textField(c, tk, &a.url, a.t("add.urlPlaceholder"), lucide.Link2(), 40, 13, true)
+					f, input := textField(c, tk, &a.url, a.t(platformTextKey("add.urlPlaceholder")), lucide.Link2(), 40, 13, true)
 					f.Grow(1).Basis(0)
 					input.OnTextKey(func(k ui.TextKey) bool {
 						if k.Key == ui.KeyEnter && k.Mods == 0 {
@@ -167,7 +167,7 @@ func (a *App) updateDrawer(c *ui.Context, tk *theme.Tokens) {
 					a.DownloadUpdate()
 				}
 			case updateReady:
-				if action.Button(c, a.t("settings.installUpdate"), action.ButtonProps{
+				if action.Button(c, a.t(platformTextKey("settings.installUpdate")), action.ButtonProps{
 					Variant: action.Primary,
 					Size:    theme.Middle,
 				}).Clicked() {
@@ -215,7 +215,7 @@ func (a *App) updateDrawer(c *ui.Context, tk *theme.Tokens) {
 			} else if a.updateState == updateError {
 				ui.Text(c, a.t("settings.updateFailed")).FontSize(13).TextColor(tk.Error)
 			} else {
-				ui.Text(c, a.t("update.checkHint")).FontSize(12).LineHeight(1.6).TextColor(tk.TextTertiary)
+				ui.Text(c, a.t(platformTextKey("update.checkHint"))).FontSize(12).LineHeight(1.6).TextColor(tk.TextTertiary)
 			}
 		})
 	})

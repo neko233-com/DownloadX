@@ -118,7 +118,7 @@
     "settings.license": "MIT 许可证",
     "settings.repository": "GitHub 仓库",
     "update.title": "软件更新",
-    "update.checkHint": "DownloadX 会从 GitHub Releases 检查签名的 Windows 安装包，不发送任何遥测数据。",
+    "update.checkHint": "DownloadX 会从 GitHub Releases 检查Windows 安装包，不发送任何遥测数据。",
     "update.availableTitle": "DownloadX 有可用更新",
     "update.availableBody": "版本 %s 已可下载。",
     "about.title": "关于 DownloadX",
@@ -155,6 +155,16 @@
     "tray.checkUpdates": "检查更新",
     "tray.exit": "退出",
     "tray.idle": "空闲",
-    "tray.tooltip": "DownloadX"
+    "tray.tooltip": "DownloadX",
+    "settings.systemDefault.macos": "跟随系统",
+    "settings.startWithWindows.macos": "登录时启动",
+    "settings.startWithWindowsHelp.macos": "登录后在后台启动 DownloadX。",
+    "settings.browserDescription.macos": "请按 macOS 说明加载 Chrome 或 Edge 扩展，并注册原生消息宿主。",
+    "settings.browserUpdate.macos": "以开发者模式加载的扩展需要手动更新。",
+    "settings.installUpdate.macos": "打开安装包",
+    "settings.updateReady.macos": "安装包已下载，打开后安装。",
+    "tray.startWithWindows.macos": "登录时启动",
+    "update.checkHint.macos": "DownloadX 检查 GitHub Releases 的 macOS 安装包并验证 SHA-256。",
+    "add.urlPlaceholder.macos": "https://…、ftp://…、magnet:… 或 /path/to/file.torrent"
   }
 }

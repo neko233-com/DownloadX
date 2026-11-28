@@ -45,9 +45,9 @@ func (a *App) buildTrayMenu() *mygo.Menu {
 			a.invalidate()
 		}},
 		mygo.Separator(),
-		{Label: a.t("tray.startWithWindows"), Type: mygo.MenuItemCheckbox, Checked: a.startWithWindows, Click: func(item *mygo.MenuItem, _ *mygo.Window) {
+		{Label: a.t(platformTextKey("tray.startWithWindows")), Type: mygo.MenuItemCheckbox, Checked: a.startWithWindows, Click: func(item *mygo.MenuItem, _ *mygo.Window) {
 			a.startWithWindows = item.Checked
-			_ = mygo.App.SetOpenAtLogin(a.startWithWindows)
+			a.applyStartupSetting()
 			_ = a.SaveSettings()
 			a.invalidate()
 		}},

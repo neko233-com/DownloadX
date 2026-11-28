@@ -139,7 +139,7 @@
     "settings.license": "MIT-Lizenz",
     "settings.repository": "GitHub-Repository",
     "update.title": "Softwareupdate",
-    "update.checkHint": "DownloadX prüft GitHub Releases auf einen signierten Windows-Installer. Es werden keine Telemetriedaten gesendet.",
+    "update.checkHint": "DownloadX prüft GitHub Releases auf einen Windows-Installer. Es werden keine Telemetriedaten gesendet.",
     "update.availableTitle": "DownloadX-Update verfügbar",
     "update.availableBody": "Version %s steht zum Download bereit.",
     "about.subtitle": "Ein nativer Download-Manager in reinem Go.",
@@ -155,6 +155,16 @@
     "toast.checkFailed": "Updateprüfung fehlgeschlagen",
     "toast.updateFailed": "Update konnte nicht heruntergeladen werden",
     "toast.updateReady": "Update heruntergeladen",
-    "tray.tooltip": "DownloadX"
+    "tray.tooltip": "DownloadX",
+    "settings.systemDefault.macos": "Systemeinstellung",
+    "settings.startWithWindows.macos": "Bei Anmeldung starten",
+    "settings.startWithWindowsHelp.macos": "DownloadX bei der Anmeldung im Hintergrund starten.",
+    "settings.browserDescription.macos": "Richten Sie die Chrome- oder Edge-Erweiterung und den nativen Host nach der macOS-Anleitung ein.",
+    "settings.browserUpdate.macos": "Entpackte Erweiterungen werden manuell aktualisiert.",
+    "settings.installUpdate.macos": "Installer öffnen",
+    "settings.updateReady.macos": "Installer heruntergeladen.",
+    "tray.startWithWindows.macos": "Bei Anmeldung starten",
+    "update.checkHint.macos": "DownloadX prüft GitHub Releases auf ein macOS-Image und verifiziert SHA-256.",
+    "add.urlPlaceholder.macos": "https://…, ftp://…, magnet:… oder /path/to/file.torrent"
   }
 }

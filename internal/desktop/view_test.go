@@ -34,7 +34,7 @@ func TestViewBuilds(t *testing.T) {
 
 	app.page = pageSettings
 	tester.Frame()
-	for _, want := range []string{"Save settings", "Browser extension", "Start with Windows", "Check for updates automatically"} {
+	for _, want := range []string{"Save settings", "Browser extension", app.t(platformTextKey("settings.startWithWindows")), "Check for updates automatically"} {
 		if !tester.HasText(want) {
 			t.Fatalf("settings %q missing", want)
 		}

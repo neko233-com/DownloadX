@@ -1,5 +1,4 @@
-// Package update checks GitHub Releases for a newer DownloadX MSI, verifies
-// its published SHA-256 and hands installation to Windows Installer.
+// Package update checks GitHub Releases and verifies platform installer checksums.
 package update
 
 import (
@@ -12,11 +11,10 @@ import (
 	"io"
 	"net/http"
 	"os"
-	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 )
 
@@ -31,7 +29,8 @@ type Release struct {
 	Version   string
 	Notes     string
 	Published time.Time
-	MSIURL    string
+	AssetURL  string
+	AssetName string
 	SHAURL    string
 	HTMLURL   string
 }
@@ -52,6 +51,14 @@ type apiRelease struct {
 // Check returns the latest stable release when it is newer than current, or
 // nil when the app is up to date.
 func Check(ctx context.Context, current string) (*Release, error) {
+	return checkPlatform(ctx, current, runtime.GOOS, runtime.GOARCH)
+}
+
+func checkPlatform(ctx context.Context, current, goos, goarch string) (*Release, error) {
+	assetName, err := installerName(goos, goarch)
+	if err != nil {
+		return nil, err
+	}
 	url := fmt.Sprintf("%s/repos/%s/releases/latest", strings.TrimRight(APIBase, "/"), Repo)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
@@ -92,27 +99,25 @@ func Check(ctx context.Context, current string) (*Release, error) {
 		Published: rel.PublishedAt,
 		HTMLURL:   rel.HTMLURL,
 	}
+	out.AssetName = assetName
 	for _, asset := range rel.Assets {
 		switch asset.Name {
-		case "DownloadX-windows-amd64.msi":
-			out.MSIURL = asset.BrowserDownloadURL
-		case "DownloadX-windows-amd64.msi.sha256":
+		case assetName:
+			out.AssetURL = asset.BrowserDownloadURL
+		case assetName + ".sha256":
 			out.SHAURL = asset.BrowserDownloadURL
 		}
 	}
-	if out.MSIURL == "" {
-		return nil, errors.New("update check: release has no Windows MSI")
-	}
-	if out.SHAURL == "" {
-		return nil, errors.New("update check: release has no MSI checksum")
+	if out.AssetURL == "" || out.SHAURL == "" {
+		return nil, fmt.Errorf("update check: release is missing %s or its checksum", assetName)
 	}
 	return out, nil
 }
 
-// DownloadMSI downloads and verifies the release into dir.
-func DownloadMSI(ctx context.Context, rel *Release, dir string, progress func(done, total int64)) (string, error) {
-	if rel == nil || rel.MSIURL == "" {
-		return "", errors.New("update: no MSI to download")
+// Download downloads and verifies the platform installer into dir.
+func Download(ctx context.Context, rel *Release, dir string, progress func(done, total int64)) (string, error) {
+	if rel == nil || rel.AssetURL == "" {
+		return "", errors.New("update: no installer to download")
 	}
 	want, err := fetchChecksum(ctx, rel.SHAURL)
 	if err != nil {
@@ -121,11 +126,11 @@ func DownloadMSI(ctx context.Context, rel *Release, dir string, progress func(do
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	name := "DownloadX-" + rel.Version + "-windows-amd64.msi"
+	name := rel.AssetName
 	dest := filepath.Join(dir, name)
 	tmp := dest + ".part"
 	_ = os.Remove(tmp)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rel.MSIURL, nil)
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rel.AssetURL, nil)
 	if err != nil {
 		return "", err
 	}
@@ -212,39 +217,15 @@ func fetchChecksum(ctx context.Context, url string) (string, error) {
 	return fields[0], nil
 }
 
-// Apply starts a detached helper that waits for this process to exit, runs
-// Windows Installer passively, and starts the app again. The caller should
-// quit after Apply returns.
-func Apply(msiPath string) error {
-	exe, err := os.Executable()
-	if err != nil {
-		return err
+func installerName(goos, goarch string) (string, error) {
+	switch goos + "/" + goarch {
+	case "windows/amd64":
+		return "DownloadX-windows-amd64.msi", nil
+	case "darwin/arm64":
+		return "DownloadX-macos-arm64.dmg", nil
+	default:
+		return "", fmt.Errorf("update: unsupported platform %s/%s", goos, goarch)
 	}
-	dir, err := os.UserCacheDir()
-	if err != nil {
-		dir = os.TempDir()
-	}
-	dir = filepath.Join(dir, "DownloadX")
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
-	script := filepath.Join(dir, "apply-update.cmd")
-	quotedMSI := strings.ReplaceAll(msiPath, `"`, `""`)
-	quotedExe := strings.ReplaceAll(exe, `"`, `""`)
-	body := "@echo off\r\n" +
-		"ping 127.0.0.1 -n 3 >nul\r\n" +
-		"msiexec /i \"" + quotedMSI + "\" /passive /norestart\r\n" +
-		"start \"\" \"" + quotedExe + "\"\r\n" +
-		"del \"%~f0\" >nul 2>&1\r\n"
-	if err := os.WriteFile(script, []byte(body), 0o644); err != nil {
-		return err
-	}
-	cmd := exec.Command("cmd.exe", "/c", script)
-	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	return cmd.Process.Release()
 }
 
 func normalizeVersion(v string) string {

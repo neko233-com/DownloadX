@@ -10,8 +10,6 @@ import (
 	"io"
 	"net/url"
 	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"github.com/neko233-com/DownloadX/internal/inbox"
@@ -122,23 +120,5 @@ func launchGUI() error {
 	if os.Getenv("DOWNLOADX_NO_LAUNCH") != "" {
 		return nil
 	}
-	name := "downloadx-gui.exe"
-	candidates := make([]string, 0, 2)
-	if exe, err := os.Executable(); err == nil {
-		candidates = append(candidates, filepath.Join(filepath.Dir(exe), name))
-	}
-	if found, err := exec.LookPath(name); err == nil {
-		candidates = append(candidates, found)
-	}
-	for _, candidate := range candidates {
-		if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
-			cmd := exec.Command(candidate)
-			configureProcess(cmd)
-			if err := cmd.Start(); err != nil {
-				return err
-			}
-			return cmd.Process.Release()
-		}
-	}
-	return errors.New("downloadx-gui.exe was not found next to the native host")
+	return launchPlatformGUI()
 }

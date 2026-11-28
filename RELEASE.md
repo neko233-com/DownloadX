@@ -159,6 +159,6 @@ afterwards. No developer mode is needed.
 ## Notes
 
 - GitHub Actions is disabled for this repository. Do not add `.github/workflows`.
-- The GUI and extension are Windows-only for now.
+- macOS arm64 builds use `scripts/build-macos.sh VERSION`; the resulting DMG and SHA-256 are released manually. The macOS extension is loaded unpacked and requires manual updates. Intel macOS is not supported.
 - Keep `extensions/downloadx.pem` backed up: losing it changes the extension ID
   and breaks the external-extension registrations on existing machines.

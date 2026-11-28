@@ -3,6 +3,8 @@
 /downloadx.exe
 /downloadx-gui
 /downloadx-gui.exe
+/downloadx-host
+/downloadx-host.exe
 /bin/
 /dist/
 
@@ -13,8 +15,14 @@ coverage.*
 vendor/
 
 # Build output
+*.app/
+*.dmg
+*.msi
+*.wixobj
 /build/
 *.wixpdb
+*.crx
+!docs/extension/downloadx.crx
 
 # IDE / OS
 .idea/
@@ -23,9 +31,10 @@ vendor/
 Thumbs.db
 
 # Extension signing material
-extensions/downloadx.pem
+extensions/*.pem
+*.p12
+*.pfx
 extensions/public.der
-extensions/downloadx.crx
 
 # The Start-menu shortcut is a source asset
 !installer/DownloadX.lnk

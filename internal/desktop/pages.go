@@ -25,8 +25,8 @@ func (a *App) settingsPage(c *ui.Context, tk *theme.Tokens) {
 			layout.Block(c, layout.BlockProps{Variant: layout.BlockFilled}).Padding(18).Gap(14).Children(func() {
 				a.sectionTitle(c, tk, a.t("settings.general"))
 				a.languageField(c, tk)
-				a.toggleField(c, tk, &a.startWithWindows, a.t("settings.startWithWindows"), a.t("settings.startWithWindowsHelp"), func() {
-					_ = mygo.App.SetOpenAtLogin(a.startWithWindows)
+				a.toggleField(c, tk, &a.startWithWindows, a.t(platformTextKey("settings.startWithWindows")), a.t(platformTextKey("settings.startWithWindowsHelp")), func() {
+					a.applyStartupSetting()
 					_ = a.SaveSettings()
 				})
 				a.toggleField(c, tk, &a.closeToTray, a.t("settings.closeToTray"), a.t("settings.closeToTrayHelp"), func() {
@@ -96,12 +96,12 @@ func (a *App) settingsPage(c *ui.Context, tk *theme.Tokens) {
 
 			layout.Block(c, layout.BlockProps{Variant: layout.BlockFilled}).Padding(18).Gap(10).Children(func() {
 				a.sectionTitle(c, tk, a.t("settings.browser"))
-				ui.Text(c, a.t("settings.browserDescription")).FontSize(13).LineHeight(1.6).TextColor(tk.TextSecondary)
+				ui.Text(c, a.t(platformTextKey("settings.browserDescription"))).FontSize(13).LineHeight(1.6).TextColor(tk.TextSecondary)
 				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() {
 					ui.Text(c, a.t("settings.browserId")).FontSize(11).TextColor(tk.TextTertiary)
 					ui.Text(c, extensionID).FontSize(11).Font("monospace").Selectable().TextColor(tk.TextSecondary)
 				})
-				ui.Text(c, a.t("settings.browserUpdate")).FontSize(12).TextColor(tk.TextTertiary)
+				ui.Text(c, a.t(platformTextKey("settings.browserUpdate"))).FontSize(12).TextColor(tk.TextTertiary)
 			})
 		})
 	})
@@ -122,7 +122,7 @@ func (a *App) languageField(c *ui.Context, tk *theme.Tokens) {
 		}
 		active := a.lang.Code()
 		if a.languageAuto {
-			active = a.t("settings.systemDefault") + " · " + a.languageName(a.lang.Code())
+			active = a.t(platformTextKey("settings.systemDefault")) + " · " + a.languageName(a.lang.Code())
 		}
 		ui.Text(c, a.t("settings.languageHelp", localesDir())).FontSize(11).LineHeight(1.5).TextColor(tk.TextQuaternary).MaxLines(2)
 		ui.Text(c, active).FontSize(11).TextColor(tk.TextTertiary)
@@ -187,7 +187,7 @@ func (a *App) updateSettingsBlock(c *ui.Context, tk *theme.Tokens) {
 					a.DownloadUpdate()
 				}
 			case updateReady:
-				if action.Button(c, a.t("settings.installUpdate"), action.ButtonProps{
+				if action.Button(c, a.t(platformTextKey("settings.installUpdate")), action.ButtonProps{
 					Variant: action.Primary,
 					Size:    theme.Small,
 				}).Clicked() {
@@ -280,7 +280,7 @@ func (a *App) typeOptions() []field.SelectOption {
 }
 
 func (a *App) languageOptions() []field.SelectOption {
-	options := []field.SelectOption{{Value: "system", Label: a.t("settings.systemDefault")}}
+	options := []field.SelectOption{{Value: "system", Label: a.t(platformTextKey("settings.systemDefault"))}}
 	for _, language := range a.lang.Languages() {
 		options = append(options, field.SelectOption{Value: language.Code, Label: language.Name})
 	}

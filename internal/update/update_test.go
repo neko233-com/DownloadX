@@ -61,16 +61,16 @@ func TestCheckAndDownload(t *testing.T) {
 	APIBase, Repo = ts.URL, "acme/app"
 	defer func() { APIBase, Repo = oldBase, oldRepo }()
 
-	rel, err := Check(context.Background(), "1.0.0")
+	rel, err := checkPlatform(context.Background(), "1.0.0", "windows", "amd64")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rel == nil || rel.Version != "1.2.3" || rel.MSIURL == "" || rel.SHAURL == "" {
+	if rel == nil || rel.Version != "1.2.3" || rel.AssetURL == "" || rel.SHAURL == "" {
 		t.Fatalf("release = %+v", rel)
 	}
 	dir := t.TempDir()
 	var progress int64
-	path, err := DownloadMSI(context.Background(), rel, dir, func(done, total int64) {
+	path, err := Download(context.Background(), rel, dir, func(done, total int64) {
 		progress = done
 	})
 	if err != nil {
@@ -86,7 +86,7 @@ func TestCheckAndDownload(t *testing.T) {
 	if string(got) != string(payload) {
 		t.Errorf("downloaded = %q", got)
 	}
-	if filepath.Base(path) != "DownloadX-1.2.3-windows-amd64.msi" {
+	if filepath.Base(path) != "DownloadX-windows-amd64.msi" {
 		t.Errorf("name = %q", filepath.Base(path))
 	}
 }
@@ -99,7 +99,7 @@ func TestCheckUpToDate(t *testing.T) {
 	oldBase, oldRepo := APIBase, Repo
 	APIBase, Repo = ts.URL, "acme/app"
 	defer func() { APIBase, Repo = oldBase, oldRepo }()
-	rel, err := Check(context.Background(), "1.0.0")
+	rel, err := checkPlatform(context.Background(), "1.0.0", "windows", "amd64")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -114,4 +114,43 @@ func tsURL(r *http.Request) string {
 		scheme = "https"
 	}
 	return scheme + "://" + r.Host
+}
+
+func TestMacReleaseUsesDMGAndChecksum(t *testing.T) {
+	payload := []byte("mac disk image")
+	sum := sha256.Sum256(payload)
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/repos/acme/app/releases/latest":
+			fmt.Fprintf(w, `{"tag_name":"v2.0.0","assets":[{"name":"DownloadX-windows-amd64.msi","browser_download_url":"%s/wrong"},{"name":"DownloadX-macos-arm64.dmg","browser_download_url":"%s/dmg"},{"name":"DownloadX-macos-arm64.dmg.sha256","browser_download_url":"%s/sha"}]}`, tsURL(r), tsURL(r), tsURL(r))
+		case "/dmg":
+			_, _ = w.Write(payload)
+		case "/sha":
+			fmt.Fprintf(w, "%x  DownloadX-macos-arm64.dmg\n", sum)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer ts.Close()
+	oldBase, oldRepo := APIBase, Repo
+	APIBase, Repo = ts.URL, "acme/app"
+	defer func() { APIBase, Repo = oldBase, oldRepo }()
+	rel, err := checkPlatform(context.Background(), "1.0.0", "darwin", "arm64")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rel.AssetName != "DownloadX-macos-arm64.dmg" {
+		t.Fatalf("asset = %+v", rel)
+	}
+	path, err := Download(context.Background(), rel, t.TempDir(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(path)
+	if err != nil || string(got) != string(payload) {
+		t.Fatalf("download = %q, %v", got, err)
+	}
+	if _, err := installerName("darwin", "amd64"); err == nil {
+		t.Fatal("Intel macOS must be unsupported")
+	}
 }

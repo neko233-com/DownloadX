@@ -118,7 +118,7 @@
     "settings.license": "MIT license",
     "settings.repository": "GitHub repository",
     "update.title": "Software update",
-    "update.checkHint": "DownloadX checks GitHub Releases for a signed Windows Installer. No telemetry is sent.",
+    "update.checkHint": "DownloadX checks GitHub Releases for a Windows installer. No telemetry is sent.",
     "update.availableTitle": "DownloadX update available",
     "update.availableBody": "Version %s is ready to download.",
     "about.title": "About DownloadX",
@@ -155,6 +155,16 @@
     "tray.checkUpdates": "Check for updates",
     "tray.exit": "Exit",
     "tray.idle": "idle",
-    "tray.tooltip": "DownloadX"
+    "tray.tooltip": "DownloadX",
+    "settings.systemDefault.macos": "Follow system",
+    "settings.startWithWindows.macos": "Start at login",
+    "settings.startWithWindowsHelp.macos": "Launch DownloadX in the background when you sign in.",
+    "settings.browserDescription.macos": "Install the unpacked Chrome or Edge extension and register the native host as described in the macOS instructions.",
+    "settings.browserUpdate.macos": "Unpacked extensions are updated manually.",
+    "settings.installUpdate.macos": "Open installer",
+    "settings.updateReady.macos": "Installer downloaded. Open it to install.",
+    "tray.startWithWindows.macos": "Start at login",
+    "update.checkHint.macos": "DownloadX checks GitHub Releases for a macOS disk image and verifies its SHA-256.",
+    "add.urlPlaceholder.macos": "https://…, ftp://…, magnet:… or /path/to/file.torrent"
   }
 }

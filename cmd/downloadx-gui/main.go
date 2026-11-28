@@ -6,6 +6,9 @@ import (
 	"log"
 
 	"github.com/egoist/mygo"
+	_ "github.com/egoist/mygo/locales/ja"
+	_ "github.com/egoist/mygo/locales/zh-Hans"
+	_ "github.com/egoist/mygo/locales/zh-Hant"
 	"github.com/egoist/mygo/ui"
 
 	"github.com/neko233-com/DownloadX/internal/desktop"
@@ -27,6 +30,14 @@ func main() {
 		if win := app.Window(); win != nil {
 			win.Show()
 			win.Focus()
+		}
+	})
+	mygo.App.OnActivate(func(hasVisibleWindows bool) {
+		if !hasVisibleWindows {
+			if win := app.Window(); win != nil {
+				win.Show()
+				win.Focus()
+			}
 		}
 	})
 	mygo.App.OnBeforeQuit(func(*mygo.QuitEvent) {

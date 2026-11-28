@@ -1,9 +1,9 @@
 # DownloadX
 
-**Fast, multi-connection download manager with a native Windows desktop app, written in Go.**
+**Fast, multi-connection download manager with a native desktop app for Windows and Apple Silicon macOS, written in Go.**
 
 [![Release](https://img.shields.io/github/v/release/neko233-com/DownloadX?label=release)](https://github.com/neko233-com/DownloadX/releases)
-[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D4)](#install)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64%20%7C%20macOS%20arm64-0078D4)](#install)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 DownloadX is an NDM-style downloader: HTTP(S) and FTP transfers are split into
@@ -11,8 +11,8 @@ DownloadX is an NDM-style downloader: HTTP(S) and FTP transfers are split into
 downloads resume where they stopped. It also handles HLS, DASH, and
 BitTorrent — from one CLI or one native window.
 
-> **Platform support:** Windows 10/11 x64 only, for now. Releases ship as an MSI.
-> Linux and macOS are not supported yet. This repository does **not** use GitHub
+> **Platform support:** Windows 10/11 x64 and macOS arm64 (Apple Silicon). Windows uses an MSI; a macOS DMG can be built locally.
+> Linux and Intel macOS are not supported. This repository does **not** use GitHub
 > Actions; releases are built and tagged manually.
 
 ![DownloadX native GUI](docs/gui-preview-dark.png)
@@ -42,23 +42,41 @@ BitTorrent — from one CLI or one native window.
   the same byte offsets, and two downloads run at once by default.
 - **Background operation**: closing the window keeps downloads running in the
   tray. The tray menu can open the app, pause/resume everything, toggle
-  start-with-Windows, check for updates or quit.
-- **Start with Windows** is enabled by default and can be switched off in
+  start at login, check for updates or quit.
+- **Start at login** is enabled by default and can be switched off in
   Settings or from the tray menu.
 - **Native i18n**: English, Simplified Chinese, Traditional Chinese, Japanese,
-  German and French ship with the app. It follows the Windows display language
-  on first launch; add more languages by dropping JSON catalogs into
-  `%LOCALAPPDATA%\DownloadX\locales` — no rebuild required.
+  German and French ship with the app. It follows the system display language
+  on first launch; add JSON catalogs under the app data directory (`locales`).
 - **Built-in updater**: checks GitHub Releases at startup (at most once every
-  24 hours), or on demand from Settings; downloads and verifies the MSI, then
-  installs it through Windows Installer.
+  24 hours), or on demand from Settings; downloads and verifies the platform
+  installer. macOS updates are installed manually from the opened DMG.
 - **Chrome + Edge extension**, registered by the MSI through the browsers'
-  external-extension registry and auto-updated from a self-hosted manifest — no
-  Web Store, no developer mode.
+  external-extension registry and auto-updated from a self-hosted manifest on
+  Windows. On macOS the extension is loaded unpacked and updated manually.
 - **Pure Go, no cgo.** The only non-stdlib downloader dependency is
   `anacrolix/torrent`, for BitTorrent.
 
 ## Install
+
+### macOS (Apple Silicon)
+
+Build locally on an Apple Silicon Mac with Go 1.27.3 or later:
+
+```sh
+scripts/build-macos.sh 0.1.0-dev
+open dist/DownloadX-macos-arm64.dmg
+```
+
+Drag DownloadX into Applications. The DMG is unsigned and has not been notarized; macOS Gatekeeper may require explicit approval in System Settings. The CLI is available at `/Applications/DownloadX.app/Contents/MacOS/downloadx`. Settings and browser hand-off files live in `~/Library/Application Support/DownloadX`.
+
+To use the Chrome or Edge extension, run the following after copying the app to Applications:
+
+```sh
+/Applications/DownloadX.app/Contents/Resources/register-macos-host.sh
+```
+
+In `chrome://extensions` or `edge://extensions`, turn on developer mode, choose **Load unpacked**, and select `/Applications/DownloadX.app/Contents/Resources/extension`. This preserves the existing extension ID. Unpacked extensions require manual updates. If the app is installed elsewhere, pass its full `.app` path to the registration script. Updates download and verify the macOS DMG; open it, quit DownloadX, and replace the app manually.
 
 ### One line (PowerShell)
 
@@ -240,14 +258,14 @@ design tokens. There is no webview and no front-end build.
   connection count.
 - **Add Download drawer**: URL, folder, optional file name, connections and
   protocol. Press Enter in the URL field or click **Start download**.
-- **Settings**: follow-Windows language selection, start with Windows, close to
+- **Settings**: system language selection, start at login, close to
   tray, automatic update checks, clipboard monitoring, default folder,
   connections and protocol. Clipboard monitoring only offers links with a known
   download suffix (`.zip`, `.msi`, `.mp4`, `.m3u8`, `.torrent`, etc.), so
   copying a normal page URL does not open the Add Download drawer.
 - **Updates**: manual **Check now**, automatic startup checks, release notes,
   download progress, checksum verification and **Install and restart**.
-- **Tray**: open the app, pause/resume all, toggle start with Windows, check for
+- **Tray**: open the app, pause/resume all, toggle start at login, check for
   updates or quit. Closing the window keeps downloads running.
 - Two downloads run at once; the rest wait in the queue. Pause keeps partial
   files and resume continues from the same offsets.
@@ -298,7 +316,7 @@ shown to the app; the `name` is what Settings displays.
 
 ### Known limitations
 
-- Windows only for now; Linux and macOS builds are not shipped or supported.
+- Linux and Intel macOS are not supported.
 - HLS **live** playlists and SAMPLE-AES/DRM streams are refused.
 - DASH **dynamic** manifests and DRM (`ContentProtection`) are refused; only
   the first `Period` is downloaded.
